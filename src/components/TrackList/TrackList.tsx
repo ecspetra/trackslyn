@@ -1,38 +1,34 @@
-import React, { FC, useContext, useEffect } from "react";
-import { TracksContext } from "../Context/TracksContext/TracksContext";
-import { clearTracks } from "../../actions";
-import Track from "../Track/Track";
-import "./assets/index.scss";
+import { useCallback } from 'react';
+import classNames from 'classnames';
+import { usePlayer } from '../../player/PlayerContext';
+import type { Track } from '../../types/track';
+import { TrackItem, TrackItemVariant } from '../TrackItem/TrackItem';
+import styles from './TrackList.module.scss';
 
-type TrackListProps = {
-	isResultLoaded?: boolean;
-	handleSetNextResult?: () => void;
+interface TrackListProps {
+  tracks: Track[];
+  variant?: TrackItemVariant;
+  className?: string;
 }
 
-const TrackList: FC<TrackListProps> = ({ isResultLoaded, handleSetNextResult }) => {
-	const {state, dispatch} = useContext(TracksContext);
+export const TrackList = ({ tracks, variant = 'card', className }: TrackListProps) => {
+  const { play, currentTrack } = usePlayer();
 
-	const handleScroll = (event) => {
-		const isBottomOfList = event.target.scrollHeight - event.target.scrollTop === event.target.clientHeight;
-		if (isBottomOfList) handleSetNextResult();
-	}
+  const handlePlay = useCallback((index: number) => play(tracks, index), [play, tracks]);
 
-	useEffect(() => {
-		return () => {
-			dispatch(clearTracks());
-		}
-	}, []);
-
-	return (
-		<div className="track-list" onScroll={(event) => handleScroll(event)}>
-			<div className="track-list__content">
-				{state.tracks.map((item, idx) => (
-					<Track key={item.track.id} idx={idx} trackInfo={item} />
-				))}
-				{isResultLoaded === false && <p className="track-list__text">Loading...</p>}
-			</div>
-		</div>
-	);
+  return (
+    <ul className={classNames(styles.list, styles[variant], className)}>
+      {tracks.map((track, index) => (
+        <li key={track.id}>
+          <TrackItem
+            track={track}
+            index={index}
+            variant={variant}
+            isActive={currentTrack?.id === track.id}
+            onPlay={handlePlay}
+          />
+        </li>
+      ))}
+    </ul>
+  );
 };
-
-export default TrackList;

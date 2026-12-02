@@ -1,0 +1,55 @@
+@use 'index' as *;
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background-color: $color-bg-bottom;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: $font-family;
+  font-weight: $font-weight-regular;
+  font-size: 16px;
+  line-height: 1.4;
+  color: $color-text;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  &::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image: linear-gradient(to top, $color-bg-bottom, $color-bg-top);
+  }
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+:focus-visible {
+  @include focus-ring;
+}

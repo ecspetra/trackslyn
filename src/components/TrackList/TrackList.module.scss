@@ -1,0 +1,18 @@
+@use '../../styles' as *;
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.card {
+  gap: $space-md;
+
+  @include up(md) {
+    gap: $space-lg;
+  }
+}
+
+.compact {
+  gap: $space-xs;
+}

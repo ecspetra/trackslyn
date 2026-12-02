@@ -1,0 +1,20 @@
+@use '../../styles' as *;
+
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.main {
+  flex: 1;
+}
+
+.withPlayer {
+  padding-bottom: $player-offset;
+
+  @include up(md) {
+    padding-bottom: $player-offset-wide;
+  }
+}

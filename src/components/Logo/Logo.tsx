@@ -1,13 +1,12 @@
-import React from "react";
-import './assets/index.scss';
+import classNames from 'classnames';
+import styles from './Logo.module.scss';
 
-const Logo = () => {
-
-    return (
-        <div className="logo">
-            <p className="logo__text"><span className="logo__text-accent">tracks</span>lyn</p>
-        </div>
-    )
+interface LogoProps {
+  className?: string;
 }
 
-export default Logo;
+export const Logo = ({ className }: LogoProps) => (
+  <span className={classNames(styles.logo, className)}>
+    <span className={styles.accent}>tracks</span>lyn
+  </span>
+);
