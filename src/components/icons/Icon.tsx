@@ -1,23 +1,23 @@
-import type { SVGProps } from 'react';
+import type { ReactNode } from 'react';
 
-export type IconProps = Omit<SVGProps<SVGSVGElement>, 'viewBox'> & {
-  size?: number;
-};
-
-interface BaseIconProps extends IconProps {
-  viewBox: string;
+interface IconProps {
+  children: ReactNode;
+  filled?: boolean;
 }
 
-export const Icon = ({ size = 18, viewBox, children, ...props }: BaseIconProps) => (
+export const Icon = ({ children, filled = false }: IconProps) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    viewBox={viewBox}
-    width={size}
-    height={size}
-    fill="currentColor"
+    width={24}
+    height={24}
+    viewBox="0 0 24 24"
+    fill={filled ? 'currentColor' : 'none'}
+    stroke="currentColor"
+    strokeWidth={1.75}
+    strokeLinecap="round"
+    strokeLinejoin="round"
     aria-hidden="true"
     focusable="false"
-    {...props}
   >
     {children}
   </svg>

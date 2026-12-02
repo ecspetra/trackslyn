@@ -16,7 +16,7 @@ describe('mapItunesTrack', () => {
       title: 'Song',
       artist: 'Artist',
       album: 'Album',
-      artworkUrl: 'https://example.com/image/300x300bb.jpg',
+      artworkUrl: 'https://example.com/image/600x600bb.jpg',
       previewUrl: 'https://example.com/preview.m4a',
     });
   });

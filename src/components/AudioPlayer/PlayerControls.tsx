@@ -26,20 +26,25 @@ export const PlayerControls = ({
   onToggleLoop,
 }: PlayerControlsProps) => (
   <div className={styles.controls}>
-    <IconButton label="Restart track" icon={<RestartIcon />} variant="ghost" onClick={onRestart} />
-    <IconButton label="Previous track" icon={<PreviousIcon size={16} />} disabled={!hasPrevious} onClick={onPrevious} />
+    <IconButton className={styles.secondary} label="Restart preview" icon={<RestartIcon />} onClick={onRestart} />
     <IconButton
+      className={styles.secondary}
+      label="Previous track"
+      icon={<PreviousIcon />}
+      disabled={!hasPrevious}
+      onClick={onPrevious}
+    />
+    <IconButton
+      className={styles.playButton}
       label={isPlaying ? 'Pause' : 'Play'}
-      icon={isPlaying ? <PauseIcon /> : <PlayIcon size={16} />}
-      size="lg"
+      icon={isPlaying ? <PauseIcon /> : <PlayIcon />}
       onClick={onTogglePlay}
     />
-    <IconButton label="Next track" icon={<NextIcon size={16} />} disabled={!hasNext} onClick={onNext} />
+    <IconButton label="Next track" icon={<NextIcon />} disabled={!hasNext} onClick={onNext} />
     <IconButton
-      label={isLooped ? 'Disable repeat' : 'Repeat track'}
+      className={styles.secondary}
+      label="Loop this preview"
       icon={<LoopIcon />}
-      variant="ghost"
-      isActive={isLooped}
       aria-pressed={isLooped}
       onClick={onToggleLoop}
     />

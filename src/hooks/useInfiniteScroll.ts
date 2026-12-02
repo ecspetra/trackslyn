@@ -3,12 +3,13 @@ import { useLatestRef } from './useLatestRef';
 
 interface InfiniteScrollOptions {
   enabled?: boolean;
+  root?: Element | null;
   rootMargin?: string;
 }
 
 export const useInfiniteScroll = <T extends Element>(
   onReachEnd: () => void,
-  { enabled = true, rootMargin = '400px' }: InfiniteScrollOptions = {},
+  { enabled = true, root = null, rootMargin = '400px' }: InfiniteScrollOptions = {},
 ) => {
   const [node, setNode] = useState<T | null>(null);
   const onReachEndRef = useLatestRef(onReachEnd);
@@ -24,13 +25,13 @@ export const useInfiniteScroll = <T extends Element>(
           onReachEndRef.current();
         }
       },
-      { rootMargin },
+      { root, rootMargin },
     );
 
     observer.observe(node);
 
     return () => observer.disconnect();
-  }, [node, enabled, rootMargin, onReachEndRef]);
+  }, [node, enabled, root, rootMargin, onReachEndRef]);
 
   return setNode;
 };

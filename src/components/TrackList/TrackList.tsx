@@ -1,34 +1,44 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import classNames from 'classnames';
 import { usePlayer } from '../../player/PlayerContext';
+import type { QueueSource } from '../../types/player';
 import type { Track } from '../../types/track';
-import { TrackItem, TrackItemVariant } from '../TrackItem/TrackItem';
+import { handleGridArrowKeys } from '../../utils/gridNavigation';
+import { TrackTile, TrackTileVariant } from '../TrackTile/TrackTile';
 import styles from './TrackList.module.scss';
 
 interface TrackListProps {
+  source: QueueSource;
   tracks: Track[];
-  variant?: TrackItemVariant;
+  variant?: TrackTileVariant;
   className?: string;
 }
 
-export const TrackList = ({ tracks, variant = 'card', className }: TrackListProps) => {
-  const { play, currentTrack } = usePlayer();
+export const TrackList = ({ source, tracks, variant = 'wall', className }: TrackListProps) => {
+  const { play, syncQueue, currentTrack } = usePlayer();
+  const shouldDimOthers = variant === 'wall' && currentTrack !== null;
 
-  const handlePlay = useCallback((index: number) => play(tracks, index), [play, tracks]);
+  useEffect(() => syncQueue(source, tracks), [syncQueue, source, tracks]);
+
+  const handlePlay = useCallback((index: number) => play(source, tracks, index), [play, source, tracks]);
 
   return (
-    <ul className={classNames(styles.list, styles[variant], className)}>
-      {tracks.map((track, index) => (
-        <li key={track.id}>
-          <TrackItem
+    <div className={classNames(styles.list, styles[variant], className)} onKeyDown={handleGridArrowKeys}>
+      {tracks.map((track, index) => {
+        const isCurrent = currentTrack?.id === track.id;
+
+        return (
+          <TrackTile
+            key={track.id}
             track={track}
             index={index}
             variant={variant}
-            isActive={currentTrack?.id === track.id}
+            isCurrent={isCurrent}
+            isDimmed={shouldDimOthers && !isCurrent}
             onPlay={handlePlay}
           />
-        </li>
-      ))}
-    </ul>
+        );
+      })}
+    </div>
   );
 };

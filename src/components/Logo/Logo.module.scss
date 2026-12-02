@@ -1,16 +1,12 @@
-@use '../../styles' as *;
-
 .logo {
+  font-weight: 800;
   font-size: 22px;
-  font-weight: $font-weight-bold;
+  letter-spacing: -0.035em;
   line-height: 1;
-  color: $color-accent;
-
-  @include up(md) {
-    font-size: 24px;
-  }
+  color: var(--ink);
+  white-space: nowrap;
 }
 
 .accent {
-  color: $color-text;
+  color: var(--ember);
 }

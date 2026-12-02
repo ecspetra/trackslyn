@@ -2,7 +2,7 @@ import type { Track } from '../types/track';
 import { getJson } from './http';
 
 const ITUNES_SEARCH_URL = 'https://itunes.apple.com/search';
-const ARTWORK_SIZE = 300;
+const ARTWORK_SIZE = 600;
 const DEFAULT_LIMIT = 25;
 
 export interface ItunesTrack {

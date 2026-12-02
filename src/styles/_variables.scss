@@ -1,45 +1,6 @@
-$color-bg-top: #1b1d3e;
-$color-bg-bottom: #0f122c;
-$color-surface: #2f3369;
-$color-surface-muted: #293152;
-$color-dropdown: #0f122c;
-$color-overlay: rgba(7, 9, 18, 0.85);
-$color-accent: #6369ff;
-$color-text: #fff;
-$color-text-muted: rgba(255, 255, 255, 0.7);
-$color-disabled: #707ba6;
-$color-shadow: rgba(6, 7, 28, 0.6);
-$color-hover: rgba(255, 255, 255, 0.08);
+$gutter: clamp(16px, 3.3vw, 48px);
 
-$font-family: 'Mulish', -apple-system, blinkmacsystemfont, 'Segoe UI', roboto, 'Helvetica Neue', arial, sans-serif;
-$font-weight-regular: 400;
-$font-weight-semibold: 600;
-$font-weight-bold: 800;
+$font-family: 'Onest', system-ui, sans-serif;
 
-$radius-sm: 8px;
-$radius-md: 12px;
-$radius-pill: 999px;
-
-$space-xs: 4px;
-$space-sm: 8px;
-$space-md: 12px;
-$space-lg: 16px;
-$space-xl: 24px;
-
-$container-width: 960px;
-$gutter: 16px;
-$gutter-wide: 24px;
-
-$player-offset: 220px;
-$player-offset-wide: 180px;
-
-$transition: 0.2s ease;
-
-$z-header: 10;
-$z-player: 20;
-
-$breakpoints: (
-  sm: 480px,
-  md: 768px,
-  lg: 1024px,
-);
+$bp-header: 640px;
+$bp-player: 760px;

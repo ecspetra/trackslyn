@@ -1,43 +1,43 @@
 @use '../../styles' as *;
 
 .iconButton {
-  @include button-base;
-
-  position: relative;
-  padding: 0;
-  border-radius: 50%;
-}
-
-.primary {
-  @include button-variant-primary;
-}
-
-.ghost {
-  @include button-variant-ghost;
-}
-
-.sm {
-  width: 32px;
-  height: 32px;
-}
-
-.md {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex: none;
   width: 40px;
   height: 40px;
-}
-
-.lg {
-  width: 48px;
-  height: 48px;
-}
-
-.active::after {
-  content: '';
-  position: absolute;
-  top: -2px;
-  right: -2px;
-  width: 10px;
-  height: 10px;
+  padding: 0;
+  border: none;
   border-radius: 50%;
-  background-color: $color-text;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition:
+    background-color 0.2s var(--ease-out),
+    color 0.2s var(--ease-out),
+    transform 0.2s var(--ease-out);
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  @include hover {
+    background-color: var(--field-hover);
+    color: var(--ink);
+  }
+
+  &:active {
+    transform: scale(0.94);
+  }
+
+  &[aria-pressed='true'] {
+    color: var(--ember);
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    pointer-events: none;
+  }
 }

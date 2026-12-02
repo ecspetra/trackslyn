@@ -41,6 +41,7 @@ export const useAudio = ({
       ['durationchange', () => setDuration(Number.isFinite(audio.duration) ? audio.duration : 0)],
       ['play', () => setIsPlaying(true)],
       ['pause', () => setIsPlaying(false)],
+      ['error', () => setIsPlaying(false)],
       ['ended', () => onEndedRef.current?.()],
     ];
 

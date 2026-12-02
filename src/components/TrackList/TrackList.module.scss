@@ -1,18 +1,30 @@
 @use '../../styles' as *;
 
-.list {
-  display: flex;
-  flex-direction: column;
-}
+.wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  grid-auto-flow: row dense;
+  gap: 28px 16px;
 
-.card {
-  gap: $space-md;
-
-  @include up(md) {
-    gap: $space-lg;
+  @include below($bp-header) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 12px;
   }
 }
 
-.compact {
-  gap: $space-xs;
+.rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 176px;
+  gap: 16px;
+  padding: 4px $gutter;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: $gutter;
+  overscroll-behavior-x: contain;
+
+  @include below($bp-header) {
+    grid-auto-columns: 152px;
+    gap: 12px;
+  }
 }

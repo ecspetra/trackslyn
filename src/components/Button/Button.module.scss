@@ -1,18 +1,36 @@
 @use '../../styles' as *;
 
 .button {
-  @include button-base;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 28px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--ember);
+  color: var(--on-ember);
+  font: 600 16px/1 $font-family;
+  cursor: pointer;
+  transition:
+    background-color 0.2s var(--ease-out),
+    transform 0.2s var(--ease-out);
 
-  min-height: 44px;
-  padding: 0 $space-xl;
-  border-radius: $radius-sm;
-  font-weight: $font-weight-semibold;
-}
+  svg {
+    width: 18px;
+    height: 18px;
+  }
 
-.primary {
-  @include button-variant-primary;
-}
+  @include hover {
+    background: var(--ember-hover);
+  }
 
-.ghost {
-  @include button-variant-ghost;
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
 }
