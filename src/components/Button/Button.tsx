@@ -1,19 +1,13 @@
-import React, { FC, ReactNode } from "react";
-import classNames from "classnames";
+import type { ButtonHTMLAttributes } from 'react';
+import classNames from 'classnames';
+import styles from './Button.module.scss';
 
-import './assets/index.scss';
+export type ButtonVariant = 'primary' | 'ghost';
 
-type ButtonProps = {
-    handleButtonOnClick: () => void;
-    className?: string;
-    children?: ReactNode;
-    buttonRef?: React.RefObject<HTMLButtonElement>;
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: ButtonVariant;
 }
 
-const Button: FC<ButtonProps> = ({ handleButtonOnClick, className, children, buttonRef }) => {
-    return (
-        <button ref={buttonRef} className={classNames('generic-button', className)} onClick={() => handleButtonOnClick()}>{children}</button>
-    )
-}
-
-export default Button;
+export const Button = ({ variant = 'primary', type = 'button', className, ...props }: ButtonProps) => (
+  <button type={type} className={classNames(styles.button, styles[variant], className)} {...props} />
+);

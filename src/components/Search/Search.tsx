@@ -1,55 +1,71 @@
-import React, {useEffect, useRef, useState} from "react";
-import {LINK_TO_SEARCH} from "../../constants/linksToFetch";
-import FetchSource from "../FetchSource/FetchSource";
-import SearchResults from "../SearchResults/SearchResults";
-import "./assets/index.scss";
-import Button from "../Button/Button";
-import Close from "../../images/icons/Close";
+import { ChangeEvent, KeyboardEvent, useCallback, useRef, useState } from 'react';
+import classNames from 'classnames';
+import { useClickOutside } from '../../hooks/useClickOutside';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
+import { useTrackSearch } from '../../hooks/useTrackSearch';
+import { IconButton } from '../IconButton/IconButton';
+import { CloseIcon } from '../icons/icons';
+import { SearchResults } from './SearchResults';
+import styles from './Search.module.scss';
 
-const Search = () => {
-	const searchRef = useRef(null);
-	const buttonRef = useRef(null);
-	const [query, setQuery] = useState<string>("");
-	const [isShowCloseButton, setIsShowCloseButton] = useState<boolean>(false);
-	const LINK_TO_SEARCH_TRACKS = `${LINK_TO_SEARCH}${query}&type=track`;
+const SEARCH_DEBOUNCE_MS = 350;
+const RESULTS_ID = 'search-results';
 
-	const handleSearchQuery = (event) => {
-		setQuery(event.target.value);
+interface SearchProps {
+  className?: string;
+}
 
-		if (event.target.value === "") {
-			setIsShowCloseButton(false);
-		} else setIsShowCloseButton(true);
-	}
+export const Search = ({ className }: SearchProps) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [query, setQuery] = useState('');
+  const trimmedQuery = query.trim();
+  const term = useDebouncedValue(trimmedQuery, SEARCH_DEBOUNCE_MS);
+  const { status, data, retry } = useTrackSearch(term);
+  const isOpen = trimmedQuery !== '' && term !== '';
 
-	const handleCleanQuery = () => {
-		setQuery("");
-		setIsShowCloseButton(false);
-	}
+  const clear = useCallback(() => setQuery(''), []);
 
-	useEffect(() => {
-		function handleClickOutside(event) {
-			if (searchRef.current && !searchRef.current.contains(event.target)) {
-				setQuery("");
-				setIsShowCloseButton(false);
-			}
-		}
-		document.addEventListener("mousedown", handleClickOutside);
-		return () => {
-			document.removeEventListener("mousedown", handleClickOutside);
-		};
-	}, [searchRef]);
+  useClickOutside(containerRef, clear, query !== '');
 
-	return (
-		<div ref={searchRef} className="search">
-			<input onChange={handleSearchQuery} placeholder="Search..." value={query} />
-			{isShowCloseButton && <Button buttonRef={buttonRef} className="search__close-button" handleButtonOnClick={handleCleanQuery}><Close /></Button>}
-			{query !== "" && (
-				<FetchSource linkToFetch={LINK_TO_SEARCH_TRACKS}>
-					<SearchResults />
-				</FetchSource>
-			)}
-		</div>
-	);
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => setQuery(event.target.value);
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Escape') {
+      clear();
+    }
+  };
+
+  return (
+    <div ref={containerRef} className={classNames(styles.search, className)} role="search">
+      <input
+        className={styles.input}
+        type="text"
+        inputMode="search"
+        enterKeyHint="search"
+        autoComplete="off"
+        placeholder="Search tracks…"
+        role="combobox"
+        aria-label="Search tracks"
+        aria-autocomplete="list"
+        aria-expanded={isOpen}
+        aria-controls={RESULTS_ID}
+        value={query}
+        onChange={handleChange}
+        onKeyDown={handleKeyDown}
+      />
+      {query && (
+        <IconButton
+          className={styles.clear}
+          variant="ghost"
+          size="sm"
+          label="Clear search"
+          icon={<CloseIcon size={12} />}
+          onClick={clear}
+        />
+      )}
+      {isOpen && (
+        <SearchResults id={RESULTS_ID} className={styles.results} status={status} tracks={data} onRetry={retry} />
+      )}
+    </div>
+  );
 };
-
-export default Search;

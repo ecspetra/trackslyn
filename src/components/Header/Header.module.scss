@@ -1,0 +1,38 @@
+@use '../../styles' as *;
+
+.header {
+  @include glass(rgba(7, 9, 18, 0.6));
+
+  position: sticky;
+  top: 0;
+  z-index: $z-header;
+  padding-top: env(safe-area-inset-top);
+}
+
+.inner {
+  @include container;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-md;
+  min-height: 64px;
+
+  @include up(md) {
+    min-height: 72px;
+  }
+}
+
+.brand {
+  flex-shrink: 0;
+  font-size: inherit;
+}
+
+.search {
+  flex: 1 1 auto;
+  min-width: 0;
+
+  @include up(sm) {
+    flex: 0 1 360px;
+  }
+}

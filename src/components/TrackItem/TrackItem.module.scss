@@ -1,0 +1,70 @@
+@use '../../styles' as *;
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-md;
+}
+
+.meta {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+}
+
+.play {
+  position: relative;
+  z-index: 1;
+}
+
+.card {
+  padding: $space-md;
+  overflow: hidden;
+  border-radius: $radius-md;
+  background-color: $color-surface;
+  box-shadow: inset 0 0 0 2px transparent;
+  transition: box-shadow $transition;
+
+  @include up(md) {
+    padding: $space-lg;
+  }
+
+  @include hover {
+    .backdrop {
+      opacity: 0.6;
+    }
+  }
+
+  &.active {
+    box-shadow: inset 0 0 0 2px $color-accent;
+  }
+}
+
+.backdrop {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 45%;
+  opacity: 0.3;
+  transform: translateY(-50%);
+  transition: opacity $transition;
+  mask-image: linear-gradient(to right, #000 10%, transparent 90%);
+  -webkit-mask-image: linear-gradient(to right, #000 10%, transparent 90%);
+  pointer-events: none;
+}
+
+.compact {
+  padding: $space-sm;
+  border-radius: $radius-sm;
+  transition: background-color $transition;
+
+  @include hover {
+    background-color: $color-hover;
+  }
+
+  &.active {
+    background-color: rgba($color-accent, 0.15);
+  }
+}

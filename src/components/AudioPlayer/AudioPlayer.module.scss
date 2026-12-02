@@ -1,0 +1,107 @@
+@use '../../styles' as *;
+
+.player {
+  @include glass($color-overlay);
+
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: $z-player;
+  padding-top: $space-md;
+  padding-bottom: calc(#{$space-md} + env(safe-area-inset-bottom));
+  border-top: 1px solid rgba($color-accent, 0.15);
+
+  @include up(md) {
+    padding-top: $space-lg;
+    padding-bottom: calc(#{$space-lg} + env(safe-area-inset-bottom));
+  }
+}
+
+.inner {
+  @include container;
+
+  display: flex;
+  flex-direction: column;
+  gap: $space-sm;
+
+  @include up(md) {
+    gap: $space-md;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-md;
+}
+
+.meta {
+  flex: 1;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: $space-sm;
+
+  @include up(md) {
+    flex-direction: row;
+    align-items: center;
+    gap: $space-xl;
+  }
+}
+
+.timeline {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: $space-sm;
+  min-width: 0;
+}
+
+.time {
+  flex-shrink: 0;
+  min-width: 36px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: $color-text-muted;
+  text-align: center;
+
+  @include up(md) {
+    font-size: 14px;
+  }
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-md;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: $space-xs;
+
+  @include up(sm) {
+    gap: $space-sm;
+  }
+}
+
+.volume {
+  display: flex;
+  align-items: center;
+  gap: $space-xs;
+}
+
+.volumeSlider {
+  display: none;
+
+  @include up(lg) {
+    display: block;
+    width: 100px;
+  }
+}

@@ -1,0 +1,19 @@
+@use '../../styles' as *;
+
+.feed {
+  @include container;
+
+  display: flex;
+  flex-direction: column;
+  gap: $space-lg;
+  padding-block: $space-lg;
+
+  @include up(md) {
+    padding-block: $space-xl;
+  }
+}
+
+.fullscreen {
+  min-height: 60vh;
+  justify-content: center;
+}

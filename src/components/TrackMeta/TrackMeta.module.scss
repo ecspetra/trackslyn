@@ -1,0 +1,117 @@
+@use '../../styles' as *;
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: $space-md;
+  min-width: 0;
+}
+
+.cover {
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: $radius-sm;
+  box-shadow: 0 5px 10px 0 $color-shadow;
+}
+
+.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: $color-surface-muted;
+  color: $color-disabled;
+}
+
+.text {
+  min-width: 0;
+}
+
+.title {
+  @include truncate;
+
+  font-weight: $font-weight-bold;
+}
+
+.artist {
+  @include truncate;
+
+  color: $color-text-muted;
+}
+
+.sm {
+  .cover {
+    width: 40px;
+    height: 40px;
+  }
+
+  .title {
+    font-size: 14px;
+  }
+
+  .artist {
+    font-size: 12px;
+  }
+}
+
+.md {
+  .cover {
+    width: 48px;
+    height: 48px;
+
+    @include up(md) {
+      width: 64px;
+      height: 64px;
+    }
+  }
+
+  .title {
+    font-size: 16px;
+
+    @include up(md) {
+      font-size: 18px;
+    }
+  }
+
+  .artist {
+    font-size: 13px;
+
+    @include up(md) {
+      font-size: 14px;
+    }
+  }
+}
+
+.lg {
+  gap: $space-md;
+
+  @include up(md) {
+    gap: $space-lg;
+  }
+
+  .cover {
+    width: 64px;
+    height: 64px;
+
+    @include up(md) {
+      width: 80px;
+      height: 80px;
+    }
+  }
+
+  .title {
+    font-size: 16px;
+    margin-bottom: $space-xs;
+
+    @include up(md) {
+      font-size: 18px;
+    }
+  }
+
+  .artist {
+    font-size: 13px;
+
+    @include up(md) {
+      font-size: 14px;
+    }
+  }
+}

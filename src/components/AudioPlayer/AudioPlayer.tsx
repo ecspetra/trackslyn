@@ -1,72 +1,96 @@
-import React, { useContext, useEffect, useState, useRef } from "react";
-import { TracksContext } from "../Context/TracksContext/TracksContext";
-import AudioPlayerProgressBar from "./AudioPlayerProgressBar/AudioPlayerProgressBar";
+import { useCallback, useState } from 'react';
+import { useAudio } from '../../hooks/useAudio';
+import { usePlayer } from '../../player/PlayerContext';
+import type { Track } from '../../types/track';
+import { formatTime } from '../../utils/formatTime';
+import { IconButton } from '../IconButton/IconButton';
+import { CloseIcon, MuteIcon, VolumeIcon } from '../icons/icons';
+import { RangeSlider } from '../RangeSlider/RangeSlider';
+import { TrackMeta } from '../TrackMeta/TrackMeta';
+import { PlayerControls } from './PlayerControls';
+import styles from './AudioPlayer.module.scss';
 
-import './assets/index.scss';
-import Disk from "../../images/icons/Disk";
-import Close from "../../images/icons/Close";
-import Button from "../Button/Button";
-import {clearCurrentTrack, clearTracks} from "../../actions";
-
-const AudioPlayer = () => {
-
-	const {state, dispatch} = useContext(TracksContext);
-	const trackRef = useRef(null);
-	const [firstTrackFromState, setFirstTrackFromState] = useState(null);
-	const [prevTrackFromState, setPrevTrackFromState] = useState(null);
-	const [nextTrackFromState, setNextTrackFromState] = useState(null);
-
-	const currentTrack = state.currentTrack;
-
-	const isTrackAlbumImageExists = currentTrack && currentTrack.track.album.images.length;
-	const trackAlbumImage = currentTrack && currentTrack.track.album.images[0].url;
-
-	const handleReceiveFirstAndPrevAndNextTrack = () => {
-		setFirstTrackFromState(state.tracks.find((track, trackIndex) => trackIndex === 0));
-		setPrevTrackFromState(state.tracks.find((track, trackIndex) => trackIndex === currentTrack.idx - 1));
-		setNextTrackFromState(state.tracks.find((track, trackIndex) => trackIndex === currentTrack.idx + 1));
-	}
-
-	const handleClosePlayer = () => {
-		dispatch(clearCurrentTrack());
-	}
-
-	useEffect(() => {
-		if (currentTrack) handleReceiveFirstAndPrevAndNextTrack();
-	}, [state]);
-
-	if (!state.currentTrack) return;
-
-	return (
-		<div className="audio-player">
-			<div className="audio-player__content">
-				<div className="audio-player__track-info-wrap">
-					<div className="audio-player__track-info">
-						{isTrackAlbumImageExists && <img className="audio-player__image" src={trackAlbumImage} alt=""/>}
-						<div className="audio-player__info-wrap">
-							<p className="audio-player__track-name">{currentTrack.track.name}</p>
-							<div className="audio-player__album-info">
-								{currentTrack.track.artists.map((artist) => {
-									return <p key={artist.name} className="audio-player__artist-name">{artist.name}</p>
-								})}
-								<Disk />
-								<p className="audio-player__album-name">{currentTrack.track.album.name}</p>
-							</div>
-						</div>
-					</div>
-					<Button className="audio-player__close-button" handleButtonOnClick={handleClosePlayer}><Close /></Button>
-				</div>
-				<AudioPlayerProgressBar
-					trackRef={trackRef}
-					trackIdx={currentTrack.idx}
-					trackSrc={currentTrack.track.preview_url}
-					firstTrackFromState={firstTrackFromState}
-					prevTrackFromState={prevTrackFromState}
-					nextTrackFromState={nextTrackFromState}
-				/>
-			</div>
-		</div>
-	)
+interface PlayerBarProps {
+  track: Track;
 }
 
-export default AudioPlayer;
+const PlayerBar = ({ track }: PlayerBarProps) => {
+  const { playRequestId, hasNext, hasPrevious, next, previous, stop } = usePlayer();
+  const [isLooped, setIsLooped] = useState(false);
+
+  const handleEnded = useCallback(() => next({ wrap: true }), [next]);
+  const toggleLoop = useCallback(() => setIsLooped((value) => !value), []);
+
+  const { isPlaying, currentTime, duration, volume, isMuted, togglePlay, seek, restart, setVolume, toggleMute } =
+    useAudio({ src: track.previewUrl, playRequestId, loop: isLooped, onEnded: handleEnded });
+
+  const isSilent = isMuted || volume === 0;
+
+  return (
+    <section className={styles.player} aria-label="Audio player">
+      <div className={styles.inner}>
+        <div className={styles.header}>
+          <TrackMeta track={track} size="md" className={styles.meta} />
+          <IconButton
+            variant="ghost"
+            size="sm"
+            label="Close player"
+            icon={<CloseIcon size={12} />}
+            onClick={stop}
+          />
+        </div>
+        <div className={styles.body}>
+          <div className={styles.timeline}>
+            <span className={styles.time}>{formatTime(currentTime)}</span>
+            <RangeSlider
+              label="Seek"
+              min={0}
+              max={duration}
+              step={0.1}
+              value={currentTime}
+              disabled={!duration}
+              onValueChange={seek}
+            />
+            <span className={styles.time}>{formatTime(duration)}</span>
+          </div>
+          <div className={styles.actions}>
+            <PlayerControls
+              isPlaying={isPlaying}
+              isLooped={isLooped}
+              hasNext={hasNext}
+              hasPrevious={hasPrevious}
+              onTogglePlay={togglePlay}
+              onNext={() => next()}
+              onPrevious={previous}
+              onRestart={restart}
+              onToggleLoop={toggleLoop}
+            />
+            <div className={styles.volume}>
+              <IconButton
+                variant="ghost"
+                label={isSilent ? 'Unmute' : 'Mute'}
+                icon={isSilent ? <MuteIcon /> : <VolumeIcon />}
+                onClick={toggleMute}
+              />
+              <RangeSlider
+                className={styles.volumeSlider}
+                label="Volume"
+                min={0}
+                max={1}
+                step={0.05}
+                value={isMuted ? 0 : volume}
+                onValueChange={setVolume}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export const AudioPlayer = () => {
+  const { currentTrack } = usePlayer();
+
+  return currentTrack ? <PlayerBar track={currentTrack} /> : null;
+};

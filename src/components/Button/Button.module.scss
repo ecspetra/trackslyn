@@ -1,0 +1,18 @@
+@use '../../styles' as *;
+
+.button {
+  @include button-base;
+
+  min-height: 44px;
+  padding: 0 $space-xl;
+  border-radius: $radius-sm;
+  font-weight: $font-weight-semibold;
+}
+
+.primary {
+  @include button-variant-primary;
+}
+
+.ghost {
+  @include button-variant-ghost;
+}
