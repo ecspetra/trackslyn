@@ -1,71 +1,88 @@
-import { ChangeEvent, KeyboardEvent, useCallback, useRef, useState } from 'react';
+import { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import classNames from 'classnames';
-import { useClickOutside } from '../../hooks/useClickOutside';
-import { useDebouncedValue } from '../../hooks/useDebouncedValue';
-import { useTrackSearch } from '../../hooks/useTrackSearch';
 import { IconButton } from '../IconButton/IconButton';
-import { CloseIcon } from '../icons/icons';
-import { SearchResults } from './SearchResults';
+import { CloseIcon, SearchIcon } from '../icons/icons';
+import { SearchPanel } from './SearchPanel';
+import { SEARCH_SLOT_ID } from './searchSlot';
 import styles from './Search.module.scss';
-
-const SEARCH_DEBOUNCE_MS = 350;
-const RESULTS_ID = 'search-results';
 
 interface SearchProps {
   className?: string;
 }
 
 export const Search = ({ className }: SearchProps) => {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLFormElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
-  const trimmedQuery = query.trim();
-  const term = useDebouncedValue(trimmedQuery, SEARCH_DEBOUNCE_MS);
-  const { status, data, retry } = useTrackSearch(term);
-  const isOpen = trimmedQuery !== '' && term !== '';
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const isOpen = query.trim() !== '';
 
-  const clear = useCallback(() => setQuery(''), []);
+  useEffect(() => {
+    setSlot(document.getElementById(SEARCH_SLOT_ID));
+  }, []);
 
-  useClickOutside(containerRef, clear, query !== '');
+  useEffect(() => {
+    if (isOpen && slot) {
+      slot.scrollIntoView({ block: 'start' });
+    }
+  }, [isOpen, slot]);
+
+  useEffect(() => {
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') {
+        return;
+      }
+
+      const focused = document.activeElement;
+      const isFocusInsideSearch = Boolean(
+        focused && (searchRef.current?.contains(focused) || slot?.contains(focused)),
+      );
+
+      setQuery('');
+
+      if (isFocusInsideSearch) {
+        inputRef.current?.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleEscape);
+
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [slot]);
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => setQuery(event.target.value);
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Escape') {
-      clear();
-    }
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    inputRef.current?.blur();
+  };
+
+  const handleClear = () => {
+    setQuery('');
+    inputRef.current?.focus();
   };
 
   return (
-    <div ref={containerRef} className={classNames(styles.search, className)} role="search">
-      <input
-        className={styles.input}
-        type="text"
-        inputMode="search"
-        enterKeyHint="search"
-        autoComplete="off"
-        placeholder="Search tracks…"
-        role="combobox"
-        aria-label="Search tracks"
-        aria-autocomplete="list"
-        aria-expanded={isOpen}
-        aria-controls={RESULTS_ID}
-        value={query}
-        onChange={handleChange}
-        onKeyDown={handleKeyDown}
-      />
-      {query && (
-        <IconButton
-          className={styles.clear}
-          variant="ghost"
-          size="sm"
-          label="Clear search"
-          icon={<CloseIcon size={12} />}
-          onClick={clear}
+    <form ref={searchRef} className={classNames(styles.search, className)} role="search" onSubmit={handleSubmit}>
+      <label className={styles.field}>
+        <SearchIcon />
+        <input
+          ref={inputRef}
+          className={styles.input}
+          type="search"
+          enterKeyHint="search"
+          autoComplete="off"
+          placeholder="Search tracks"
+          aria-label="Search tracks"
+          value={query}
+          onChange={handleChange}
         />
-      )}
-      {isOpen && (
-        <SearchResults id={RESULTS_ID} className={styles.results} status={status} tracks={data} onRetry={retry} />
-      )}
-    </div>
+        {query !== '' && (
+          <IconButton className={styles.clear} label="Clear search" icon={<CloseIcon />} onClick={handleClear} />
+        )}
+      </label>
+      {isOpen && slot && createPortal(<SearchPanel query={query} />, slot)}
+    </form>
   );
 };

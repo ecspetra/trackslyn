@@ -1,4 +1,5 @@
 import { createContext, PropsWithChildren, useContext, useMemo, useReducer } from 'react';
+import type { QueueSource } from '../types/player';
 import type { Track } from '../types/track';
 import {
   initialPlayerState,
@@ -9,7 +10,8 @@ import {
 } from './playerReducer';
 
 interface PlayerActions {
-  play: (queue: Track[], index: number) => void;
+  play: (source: QueueSource, queue: Track[], index: number) => void;
+  syncQueue: (source: QueueSource, queue: Track[]) => void;
   next: (options?: { wrap?: boolean }) => void;
   previous: () => void;
   stop: () => void;
@@ -29,7 +31,8 @@ export const PlayerProvider = ({ children }: PropsWithChildren) => {
 
   const actions = useMemo<PlayerActions>(
     () => ({
-      play: (queue, index) => dispatch({ type: 'play', payload: { queue, index } }),
+      play: (source, queue, index) => dispatch({ type: 'play', payload: { source, queue, index } }),
+      syncQueue: (source, queue) => dispatch({ type: 'sync', payload: { source, queue } }),
       next: ({ wrap = false } = {}) => dispatch({ type: 'next', payload: { wrap } }),
       previous: () => dispatch({ type: 'previous' }),
       stop: () => dispatch({ type: 'stop' }),

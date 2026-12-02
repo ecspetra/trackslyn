@@ -1,0 +1,8 @@
+@use '../../styles' as *;
+
+.fallback {
+  min-height: 100%;
+  display: grid;
+  align-content: center;
+  padding: $gutter;
+}

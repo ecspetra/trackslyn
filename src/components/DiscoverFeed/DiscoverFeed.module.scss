@@ -1,19 +1,43 @@
 @use '../../styles' as *;
 
 .feed {
-  @include container;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 56px $gutter 64px;
 
-  display: flex;
-  flex-direction: column;
-  gap: $space-lg;
-  padding-block: $space-lg;
-
-  @include up(md) {
-    padding-block: $space-xl;
+  @include below($bp-header) {
+    padding-top: 32px;
+    padding-bottom: 48px;
   }
 }
 
-.fullscreen {
-  min-height: 60vh;
-  justify-content: center;
+.searchSlot {
+  scroll-margin-top: 56px;
+
+  @include below($bp-header) {
+    scroll-margin-top: 32px;
+  }
+}
+
+.heading {
+  @include section-heading;
+
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.count {
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ink-muted);
+  font-variant-numeric: proportional-nums;
+}
+
+.note {
+  margin-top: 32px;
+  color: var(--ink-muted);
 }

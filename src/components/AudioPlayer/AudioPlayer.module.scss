@@ -1,107 +1,154 @@
 @use '../../styles' as *;
 
 .player {
-  @include glass($color-overlay);
-
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: $z-player;
-  padding-top: $space-md;
-  padding-bottom: calc(#{$space-md} + env(safe-area-inset-bottom));
-  border-top: 1px solid rgba($color-accent, 0.15);
-
-  @include up(md) {
-    padding-top: $space-lg;
-    padding-bottom: calc(#{$space-lg} + env(safe-area-inset-bottom));
-  }
+  flex: none;
+  position: relative;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 560px) minmax(0, 1fr) auto;
+  grid-template-areas:
+    'info controls volume close'
+    'info timeline volume close';
+  align-items: center;
+  column-gap: 24px;
+  row-gap: 2px;
+  padding: 8px $gutter;
+  background: var(--ground-raised);
+  border-bottom: 1px solid var(--line);
+  animation: player-in 0.4s var(--ease-out);
 }
 
-.inner {
-  @include container;
-
-  display: flex;
-  flex-direction: column;
-  gap: $space-sm;
-
-  @include up(md) {
-    gap: $space-md;
-  }
-}
-
-.header {
+.info {
+  grid-area: info;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: $space-md;
+  gap: 14px;
+  min-width: 0;
 }
 
-.meta {
-  flex: 1;
+.cover {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-tile);
+  object-fit: cover;
+  background: var(--field);
 }
 
-.body {
+.text {
+  min-width: 0;
+}
+
+.title,
+.artist {
+  @include truncate;
+}
+
+.title {
+  font-weight: 600;
+}
+
+.artist {
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+
+.controls {
+  grid-area: controls;
   display: flex;
-  flex-direction: column;
-  gap: $space-sm;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
 
-  @include up(md) {
-    flex-direction: row;
-    align-items: center;
-    gap: $space-xl;
+.player .playButton {
+  width: 44px;
+  height: 44px;
+  background: var(--ink);
+  color: var(--ground);
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  @include hover {
+    background: var(--ink);
+    color: var(--ground);
+    transform: scale(1.04);
   }
 }
 
 .timeline {
-  display: flex;
-  flex: 1;
+  grid-area: timeline;
+  display: grid;
+  grid-template-columns: 3.5ch minmax(0, 1fr) 3.5ch;
   align-items: center;
-  gap: $space-sm;
-  min-width: 0;
+  gap: 10px;
 }
 
 .time {
-  flex-shrink: 0;
-  min-width: 36px;
   font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  color: $color-text-muted;
+  color: var(--ink-muted);
   text-align: center;
-
-  @include up(md) {
-    font-size: 14px;
-  }
-}
-
-.actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: $space-md;
-}
-
-.controls {
-  display: flex;
-  align-items: center;
-  gap: $space-xs;
-
-  @include up(sm) {
-    gap: $space-sm;
-  }
 }
 
 .volume {
+  grid-area: volume;
+  justify-self: end;
   display: flex;
   align-items: center;
-  gap: $space-xs;
+  gap: 4px;
+  width: min(100%, 180px);
 }
 
-.volumeSlider {
-  display: none;
+.close {
+  grid-area: close;
+}
 
-  @include up(lg) {
-    display: block;
-    width: 100px;
+@keyframes player-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+@include reduced-motion {
+  .player {
+    animation: none;
+  }
+}
+
+@include below($bp-player) {
+  .player {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: 'info controls close';
+    column-gap: 4px;
+    padding-top: 8px;
+    padding-bottom: 10px;
+  }
+
+  .cover {
+    width: 40px;
+    height: 40px;
+  }
+
+  .player .secondary,
+  .volume,
+  .time {
+    display: none;
+  }
+
+  .player .playButton {
+    width: 40px;
+    height: 40px;
+  }
+
+  .timeline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -7px;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -19,8 +19,8 @@ const createTrack = (id: number): Track => ({
 
 const queue = [createTrack(1), createTrack(2), createTrack(3)];
 
-const playAt = (index: number): PlayerState =>
-  playerReducer(initialPlayerState, { type: 'play', payload: { queue, index } });
+const playAt = (index: number, tracks: Track[] = queue): PlayerState =>
+  playerReducer(initialPlayerState, { type: 'play', payload: { source: 'discover', queue: tracks, index } });
 
 describe('playerReducer', () => {
   it('starts playback of the requested track', () => {
@@ -37,7 +37,7 @@ describe('playerReducer', () => {
 
   it('bumps the play request id when the same track is played again', () => {
     const first = playAt(0);
-    const second = playerReducer(first, { type: 'play', payload: { queue, index: 0 } });
+    const second = playerReducer(first, { type: 'play', payload: { source: 'discover', queue, index: 0 } });
 
     expect(second.playRequestId).toBeGreaterThan(first.playRequestId);
   });
@@ -62,5 +62,34 @@ describe('playerReducer', () => {
 
   it('clears the current track on stop', () => {
     expect(selectCurrentTrack(playerReducer(playAt(1), { type: 'stop' }))).toBeNull();
+  });
+
+  describe('sync', () => {
+    const grown = [...queue, createTrack(4)];
+
+    it('extends the queue of the playing source without restarting playback', () => {
+      const playing = playAt(2);
+      const synced = playerReducer(playing, { type: 'sync', payload: { source: 'discover', queue: grown } });
+
+      expect(synced.queue).toBe(grown);
+      expect(selectCurrentTrack(synced)).toEqual(queue[2]);
+      expect(selectHasNext(synced)).toBe(true);
+      expect(synced.playRequestId).toBe(playing.playRequestId);
+    });
+
+    it('ignores queues from another source', () => {
+      const playing = playAt(2);
+
+      expect(playerReducer(playing, { type: 'sync', payload: { source: 'search', queue: grown } })).toBe(playing);
+    });
+
+    it('keeps the queue when the playing track is not in the new one', () => {
+      const playing = playAt(0);
+      const unrelated = [createTrack(7), createTrack(8)];
+
+      expect(playerReducer(playing, { type: 'sync', payload: { source: 'discover', queue: unrelated } })).toBe(
+        playing,
+      );
+    });
   });
 });
